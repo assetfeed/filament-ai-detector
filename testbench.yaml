@@ -40,7 +40,6 @@ workbench:
 
 env:
   APP_KEY: base64:a2V5a2V5a2V5a2V5a2V5a2V5a2V5a2V5a2V5a2V5a2U=
-  APP_ENV: local
   DB_CONNECTION: sqlite
   CACHE_STORE: file
   SESSION_DRIVER: file

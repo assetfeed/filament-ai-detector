@@ -6,6 +6,7 @@ use AssetFeed\FilamentAiDetector\AiDetectionEntry;
 use AssetFeed\FilamentAiDetector\Detector;
 use AssetFeed\FilamentAiDetector\ResultStore;
 use AssetFeed\FilamentAiDetector\Tests\TestCase;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Livewire\Features\SupportTesting\Testable;
@@ -181,7 +182,12 @@ class CheckTest extends TestCase
         Http::assertSentCount(1);
 
         // The View page of the scoped resource does not open for the hidden record, so nothing can be checked there...
-        $this->page($hidden->id, ViewScopedPost::class)->assertNotFound();
+        try {
+            $this->page($hidden->id, ViewScopedPost::class)->assertNotFound();
+        } catch (ModelNotFoundException) {
+            // Livewire 3 (Filament 4) rethrows the 404 instead of answering with it.
+            $this->addToAssertionCount(1);
+        }
 
         // ...and the check itself asks the resource again: a page that was open when the scope changed gets a 404.
         $page = $this->page($shown->id, ViewScopedPost::class);

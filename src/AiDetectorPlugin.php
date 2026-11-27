@@ -6,11 +6,12 @@ use Filament\Contracts\Plugin;
 use Filament\Panel;
 
 /**
- * Registers the AI detector on a panel:
+ * The plugin of the AI detector, registered on a panel the usual Filament way:
  *
  *     $panel->plugin(AiDetectorPlugin::make())
  *
- * The assets and translations come with the package; the plugin is the panel's switch for them.
+ * The assets, views and translations are registered by the package's service provider, so AiDetectionEntry works on
+ * any panel; the plugin is where panel-level options would go.
  */
 class AiDetectorPlugin implements Plugin
 {

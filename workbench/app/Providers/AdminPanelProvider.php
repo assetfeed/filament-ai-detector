@@ -26,8 +26,9 @@ class AdminPanelProvider extends PanelProvider
             ->colors(['primary' => Color::Amber])
             ->resources([PostResource::class, ScopedPostResource::class])
             ->plugin(AiDetectorPlugin::make())
-            // Only the workbench logs the demo user in by itself; the tests act as a user.
-            ->middleware(config('app.env') === 'local' ? [AutoLogin::class] : [])
+            // Only the workbench (testbench serve runs on PHP's built-in server) logs the demo user in by itself; the tests act as a user.
+            ->middleware(PHP_SAPI === 'cli-server' ? [AutoLogin::class] : [])
+            ->persistentMiddleware(PHP_SAPI === 'cli-server' ? [AutoLogin::class] : [])
             ->authMiddleware([Authenticate::class]);
     }
 }
