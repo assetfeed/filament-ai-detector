@@ -1,0 +1,165 @@
+/*
+ * The look of AiDetectionEntry. The marks' colours are the ones of the AssetFeed AI detector page (Tailwind colours in light and
+ * dark); the frame, text area and chips take the panel's own greys (--gray-*), so they follow its colour scheme. The same colours
+ * for the marks layer are in core/layer.js (PALETTE).
+ *
+ * AI is an orange red (orange-600 light, orange-400 dark; its text orange-700), clearly apart from the amber of Unsure; human
+ * is green. Bars are a step softer than the accents; tints are the accent at low alpha over the white (graphite) area.
+ */
+:root {
+  --aid-mark-ai: oklch(64.6% 0.222 41.116);                                           /* orange-600 */
+  --aid-mark-ai-text: oklch(55.3% 0.195 38.402);                                      /* orange-700 */
+  --aid-mark-ai-bar: color-mix(in oklab, oklch(70.5% 0.213 47.604) 85%, #fff);         /* orange-500 */
+  --aid-mark-ai-tint: color-mix(in srgb, oklch(64.6% 0.222 41.116) 15%, transparent);
+  --aid-mark-unsure: oklch(82.8% 0.189 84.429);                                       /* amber-400 */
+  --aid-mark-unsure-text: oklch(55.5% 0.163 48.998);                                  /* amber-700 */
+  --aid-mark-unsure-bar: oklch(87.9% 0.169 91.605);                                   /* amber-300 */
+  --aid-mark-unsure-tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 22%, transparent);
+  --aid-mark-human: oklch(62.7% 0.194 149.214);                                       /* green-600 */
+  --aid-mark-human-text: oklch(52.7% 0.154 150.069);                                  /* green-700 */
+  --aid-mark-human-bar: color-mix(in oklab, oklch(72.3% 0.219 149.579) 75%, #fff);     /* green-500 */
+  --aid-mark-human-tint: color-mix(in srgb, oklch(72.3% 0.219 149.579) 12%, transparent);
+
+  /* the frame: the site's iOS grouped grey, the white text area inset in it */
+  --aid-frame: var(--gray-100, #f3f4f6);
+  --aid-paper: #fff;
+  --aid-ink: var(--gray-950, #030712);          /* gray-900 */
+  --aid-ink-2: var(--gray-600, #4b5563);       /* gray-600 */
+  --aid-ink-3: var(--gray-500, #6b7280);                         /* gray-500 of the site's light theme */
+  --aid-ink-4: var(--gray-300, #d1d5db);       /* gray-300 */
+  --aid-line: var(--gray-200, #e5e7eb);       /* gray-200 */
+  --aid-chip: #fff;                             /* the badge, Recheck, the switcher's thumb */
+  --aid-hover: rgb(0 0 0 / 0.05);
+}
+html.dark {
+  --aid-mark-ai: oklch(75% 0.183 55.934);                                             /* orange-400 */
+  --aid-mark-ai-text: oklch(75% 0.183 55.934);
+  --aid-mark-ai-bar: color-mix(in oklab, oklch(75% 0.183 55.934) 85%, transparent);
+  --aid-mark-ai-tint: color-mix(in srgb, oklch(75% 0.183 55.934) 17%, transparent);
+  --aid-mark-unsure: oklch(82.8% 0.189 84.429);
+  --aid-mark-unsure-text: oklch(87.9% 0.169 91.605);
+  --aid-mark-unsure-bar: color-mix(in oklab, oklch(87.9% 0.169 91.605) 80%, transparent);
+  --aid-mark-unsure-tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent);
+  --aid-mark-human: oklch(79.2% 0.209 151.711);                                       /* green-400 */
+  --aid-mark-human-text: oklch(79.2% 0.209 151.711);
+  --aid-mark-human-bar: color-mix(in oklab, oklch(79.2% 0.209 151.711) 80%, transparent);
+  --aid-mark-human-tint: color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent);
+
+  --aid-frame: var(--gray-800, #1f2937);                         /* the site's dark gray-800 */
+  --aid-paper: var(--gray-950, #030712);                         /* gray-900 (chat-mobile-surface) */
+  --aid-ink: var(--gray-100, #f3f4f6);                           /* gray-100 */
+  --aid-ink-2: var(--gray-400, #9ca3af);                         /* gray-400 */
+  --aid-ink-3: var(--gray-400, #9ca3af);                         /* gray-500 */
+  --aid-ink-4: var(--gray-600, #4b5563);                         /* gray-600 */
+  --aid-line: var(--gray-700, #374151);                          /* gray-700 */
+  --aid-chip: var(--gray-700, #374151);                          /* gray-700 */
+  --aid-hover: rgb(255 255 255 / 0.1);
+}
+
+/* ---- the AI bar: a white pill badge (dot, label, meter, the way to the next AI block), round icon buttons, Recheck a pill ---- */
+.fi-aid-mbadge {
+  --ai-fg: oklch(70.7% 0.022 261.325);         /* gray-400 */
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px;
+  border: 0; border-radius: 999px; background: var(--aid-chip); color: var(--aid-ink);
+  font-size: 13px; font-weight: 500; line-height: 1.2; text-align: left; white-space: nowrap;
+  transition: box-shadow .15s ease;
+}
+html.dark .fi-aid-mbadge--idle { --ai-fg: #85888c; }
+.fi-aid-mbadge:not(:disabled) { cursor: pointer; }
+.fi-aid-mbadge:disabled { cursor: default; }
+.fi-aid-mbadge:not(:disabled):hover { box-shadow: 0 1px 2px 0 rgb(0 0 0 / .08); }
+.fi-aid-mbadge:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* The meter is the AI share: orange from 20% up (amber belongs to Unsure), green below. */
+.fi-aid-mbadge--high, .fi-aid-mbadge--mid { --ai-fg: var(--aid-mark-ai); }
+.fi-aid-mbadge--low { --ai-fg: var(--aid-mark-human); }
+.fi-aid-mbadge--error { --ai-fg: var(--aid-mark-ai); }
+.fi-aid-mbadge--high .fi-aid-mbadge__label { color: var(--aid-mark-ai-text); }
+.fi-aid-mbadge__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ai-fg); }
+.fi-aid-mbadge__dot.is-spinning { animation: fi-aid-pulse 1s ease-in-out infinite; }
+@keyframes fi-aid-pulse { 50% { opacity: .25; } }
+.fi-aid-mbadge__meter { flex: none; width: 40px; height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--ai-fg) 20%, transparent); }
+.fi-aid-mbadge__meter i { display: block; height: 100%; border-radius: inherit; background: var(--ai-fg); transition: width .4s ease; }
+.fi-aid-mbadge__divider { flex: none; width: 1px; height: 14px; background: var(--aid-line); }
+html.dark .fi-aid-mbadge__divider { background: #4b4e53; }
+.fi-aid-mbadge__next { display: inline-flex; align-items: center; gap: 2px; }
+
+.fi-aid-mrecheck {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 32px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: var(--aid-chip); color: var(--aid-ink);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.fi-aid-mrecheck:hover:not(:disabled) { box-shadow: 0 1px 2px 0 rgb(0 0 0 / .08); }
+.fi-aid-mrecheck:disabled { opacity: .55; cursor: default; }
+.fi-aid-mrecheck:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Edits waiting for Save: Recheck takes the Send button's colours (black, white in dark). */
+.fi-aid-mrecheck.is-hinted { background: oklch(21% 0.034 264.665); color: #fff; }
+html.dark .fi-aid-mrecheck.is-hinted { background: #fff; color: oklch(21% 0.034 264.665); }
+
+.fi-aid-mwhen { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--aid-ink-3); }
+.fi-aid-mspacer { flex: 1 1 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-aid-mbadge__meter i { transition: none; }
+  .fi-aid-mbadge__dot.is-spinning { animation: none; }
+}
+
+/* ---- the hover card (MarkCard.vue): an opaque popover (white / gray-800), soft shadow, a small tinted icon square, the label,
+   words, a thick bar and the share. Fixed to the viewport, no pointer events. ---- */
+.fi-aid-mcard {
+  --card-fg: var(--aid-mark-ai); --card-text: var(--aid-mark-ai-text); --card-tint: var(--aid-mark-ai-tint);
+  position: fixed; z-index: 1200; box-sizing: border-box; width: 224px; padding: 12px 14px;
+  border-radius: 14px; background: #fff; color: oklch(21% 0.034 264.665);
+  box-shadow: 0 12px 32px -10px rgb(0 0 0 / .22), 0 2px 6px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .04);
+  font-family: ui-sans-serif, system-ui, sans-serif; pointer-events: none; animation: fi-aid-card-in .12s ease-out;
+}
+.fi-aid-mcard.is-above { transform: translateY(-100%); animation-name: fi-aid-card-in-above; }
+@keyframes fi-aid-card-in { from { opacity: 0; transform: translateY(-2px); } }
+@keyframes fi-aid-card-in-above { from { opacity: 0; transform: translateY(calc(-100% + 2px)); } }
+.fi-aid-mcard--unsure { --card-fg: var(--aid-mark-unsure); --card-text: var(--aid-mark-unsure-text); --card-tint: var(--aid-mark-unsure-tint); }
+.fi-aid-mcard--human { --card-fg: var(--aid-mark-human); --card-text: var(--aid-mark-human-text); --card-tint: var(--aid-mark-human-tint); }
+html.dark .fi-aid-mcard { background: #1f2125; color: #eceef1; box-shadow: 0 12px 32px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
+.fi-aid-mcard__head { display: flex; align-items: center; gap: 8px; }
+.fi-aid-mcard__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--card-tint); color: var(--card-text); }
+.fi-aid-mcard__label { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.fi-aid-mcard__words { margin-left: auto; font-size: 12px; line-height: 1.2; color: var(--aid-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fi-aid-mcard__meter { height: 6px; margin-top: 12px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--card-fg) 18%, transparent); }
+.fi-aid-mcard__meter i { display: block; height: 100%; border-radius: inherit; background: var(--card-fg); }
+.fi-aid-mcard__share { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; line-height: 1.2; font-weight: 500; color: oklch(44.6% 0.03 256.802); font-variant-numeric: tabular-nums; }
+html.dark .fi-aid-mcard__share { color: #c5c8cc; }
+.fi-aid-mcard__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--card-fg); }
+@media (prefers-reduced-motion: reduce) { .fi-aid-mcard { animation: none; } }
+
+/* ---- the marks view switcher (MarksView.vue): three round icon buttons in a faint track, the chosen one a white thumb ---- */
+.fi-aid-mviews { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 999px; background: rgb(0 0 0 / .04); }
+html.dark .fi-aid-mviews { background: rgb(255 255 255 / .05); }
+.fi-aid-mviews__btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 999px; background: none; color: var(--aid-ink-3); cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.fi-aid-mviews__btn:hover { color: var(--aid-ink); }
+.fi-aid-mviews__btn[aria-checked="true"] { background: #fff; color: oklch(21% 0.034 264.665); box-shadow: 0 1px 2px 0 rgb(0 0 0 / .08); }
+html.dark .fi-aid-mviews__btn:hover { color: #fff; }
+html.dark .fi-aid-mviews__btn[aria-checked="true"] { background: #4b4e53; color: #fff; box-shadow: none; }
+.fi-aid-mviews__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
+/* ---- the frame: the text in a paper area inset in a grey frame, the AI bar under it ---- */
+.fi-aid { display: flex; flex-direction: column; width: 100%; border-radius: 12px; background: var(--aid-frame); }
+.fi-aid-body { position: relative; margin: 4px 4px 0; overflow: hidden; border-radius: 9px; background: var(--aid-paper); box-shadow: 0 0 0 1px rgb(0 0 0 / .05); }
+html.dark .fi-aid-body { box-shadow: 0 0 0 1px rgb(255 255 255 / .1); }
+.fi-aid-text { position: relative; z-index: 1; word-break: normal; overflow-wrap: break-word; padding: 16px 20px 16px 36px; color: var(--aid-ink); font-size: .875rem; line-height: 1.6; }
+.fi-aid-text p, .fi-aid-text li, .fi-aid-text dd, .fi-aid-text dt { margin: 0 0 .6em; }
+.fi-aid-text h1, .fi-aid-text h2, .fi-aid-text h3, .fi-aid-text h4, .fi-aid-text h5, .fi-aid-text h6 { margin: 1em 0 .4em; font-weight: 600; line-height: 1.3; }
+.fi-aid-text h1 { font-size: 1.5em; } .fi-aid-text h2 { font-size: 1.3em; } .fi-aid-text h3 { font-size: 1.15em; }
+.fi-aid-text ul, .fi-aid-text ol { margin: 0 0 .6em; padding-left: 1.4em; }
+.fi-aid-text ul { list-style: disc; } .fi-aid-text ol { list-style: decimal; }
+.fi-aid-text blockquote { margin: 0 0 .6em; padding-left: 1em; border-left: 3px solid var(--aid-line); }
+.fi-aid-text pre { margin: 0 0 .6em; white-space: pre-wrap; }
+.fi-aid-text a { text-decoration: underline; }
+.fi-aid-text table { border-collapse: collapse; } .fi-aid-text td, .fi-aid-text th { padding: 2px 8px; border: 1px solid var(--aid-line); text-align: left; }
+.fi-aid-text > :last-child { margin-bottom: 0; }
+.fi-aid-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px 8px; }
+.fi-aid-error { margin: 0; padding: 4px 0; font-size: 12px; color: rgb(190, 18, 60); }
+html.dark .fi-aid-error { color: rgb(253, 164, 175); }
+[x-cloak] { display: none !important; }

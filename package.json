@@ -1,0 +1,15 @@
+{
+    "name": "filament-ai-detector-sources",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "description": "Sources of the assets in dist/ (the Alpine component and CSS of the Filament entry). Run: npm install && npm run build",
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "test": "node --test \"resources/js/__tests__/*.test.mjs\""
+    },
+    "devDependencies": {
+        "esbuild": "^0.25.0",
+        "linkedom": "^0.18.12"
+    }
+}

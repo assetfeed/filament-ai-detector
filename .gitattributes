@@ -1,0 +1,10 @@
+/docs export-ignore
+/tests export-ignore
+/workbench export-ignore
+/scripts export-ignore
+/package.json export-ignore
+/resources/js export-ignore
+/resources/css export-ignore
+/phpunit.xml.dist export-ignore
+/testbench.yaml export-ignore
+dist/* -diff
