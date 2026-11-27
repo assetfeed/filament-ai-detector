@@ -1,4 +1,3 @@
-<!-- DRAFT: public text, pending SEO review before publishing. -->
 # AI detector for Filament
 
 A Filament infolist entry that checks a text attribute for AI-written passages with the [AssetFeed AI content detector](https://assetfeed.com/ai-content-detector?utm_source=filament-ai-detector&utm_medium=readme) and marks them on the View page:
