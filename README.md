@@ -33,7 +33,7 @@ If you use a custom theme, nothing needs to be added to it: the entry brings its
 
 ## Configure
 
-Checks spend credits on an AssetFeed account. Free accounts include 500 credits per month, and one check uses 5 credits ([plans](https://assetfeed.com/pricing?utm_source=filament-ai-detector&utm_medium=readme)). Get a key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=filament-ai-detector&utm_medium=readme) and put it in `.env`:
+Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=filament-ai-detector&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=filament-ai-detector&utm_medium=readme)). Get a key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=filament-ai-detector&utm_medium=readme) and put it in `.env`:
 
 ```
 ASSETFEED_API_KEY=your-key
